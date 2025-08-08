@@ -3,7 +3,7 @@
 vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
 vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
 
-float snoise(vec3 v){
+float snoise (vec3 v) {
   const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
   const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
 
@@ -72,17 +72,24 @@ float snoise(vec3 v){
                                 dot(p2,x2), dot(p3,x3) ) );
 }
 
-float fbm(in vec3 pos, float octaves) {
-  float result = 0.0;
-  float amplitude = 0.5;
+uniform sampler3D noise3d_tex;
+
+float t3dnoise (vec3 p) {
+  p *= 0.1;
+  float a = textureLod(noise3d_tex, p.xyz, 0).r;
+  return a * 2.0 - 1.0;
+}
+
+float fbm (in vec3 pos, float octaves) {
+  vec3 q = pos;
+  float f = 0.0;
+  float scale = 0.5;
+  float factor = 2.0;
   for (float i = 0.0; i < octaves; i++) {
-    float value = snoise(pos);
-    value *= amplitude;
-    value *= clamp(octaves - i, 0, 1);
-    result += value;
-    pos *= 2.0;
-    amplitude *= 0.5;
-    pos = pos.yzx;
+    f += scale * t3dnoise(q);
+    q *= factor;
+    scale *= 0.5;
+    //q = q.yzx;
   }
-  return result;
+  return f;
 }

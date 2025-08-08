@@ -7,16 +7,14 @@ render_mode world_vertex_coords;
 
 #include "noise.gdshaderinc"
 
-float scene(vec3 p) {
-  //if (p.y < 0.0)
-    //return 0.0;
-  return smoothstep(0.6, 1.0, fbm(p / 100.0, 5.0) * 0.5 + 0.5)
+float scene(vec3 p, float lod) {
+  return smoothstep(0.5, 1.0, fbm(p / 100.0, mix(3, 1, lod)) * 0.5 + 0.5)
     * smoothstep(0, 100, p.y)
     * smoothstep(500, 100, p.y)
     ;
 }
 
-#define MAX_STEPS 50
+#define MAX_STEPS 500
 
 uniform sampler2D blue_noise_tex;
 
@@ -32,9 +30,10 @@ vec4 ray_march (vec3 ro, vec3 rd, float max_d, vec3 cp, vec3 sd, vec2 uv) {
   vec4 res = vec4(0);
   for (int i = 0; i < MAX_STEPS; ++i) {
     vec3 p = ro + depth * normalize(rd);
-    float density = scene(p) * smoothstep(max_d, max_d - 50.0, depth);
+    float lod = pow(smoothstep(0.0, 1000.0, depth), 0.5);
+    float density = scene(p, lod);
     if (density > 0.0) {
-      float diffuse = clamp((density - scene(p + 10.0 * sd)) / 0.3, 0, 1);
+      float diffuse = clamp((density - scene(p + 20.0 * sd, lod)) / 0.3, 0, 1);
       //float diffuse = 0.0;
       vec3 lin = vec3(0.60,0.60,0.75) * 1.1 + 0.8 * vec3(1.0,0.6,0.3) * diffuse;
       vec4 color = vec4(mix(vec3(1), vec3(0), density), density);
@@ -64,13 +63,13 @@ void fragment() {// construct the ray in view space
   vec4 hit = ray_march(
     ray_origin + 100.0 * vec3(1, 0, 0) * TIME,
     ray_direction,
-    1000.0,
+    8000.0,
     CAMERA_POSITION_WORLD,
     normalize(vec3(0, 1, 0)),
     FRAGCOORD.xy
   );
   
-  //ALBEDO = hit.rgb;
+  ALBEDO = hit.rgb;
   ALPHA = hit.a;
   //ALPHA = clamp(surface_hit, 0, 1);
 }

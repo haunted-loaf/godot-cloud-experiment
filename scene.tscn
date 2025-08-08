@@ -1,11 +1,19 @@
-[gd_scene load_steps=8 format=3 uid="uid://l1spdgf5hvl2"]
+[gd_scene load_steps=10 format=3 uid="uid://l1spdgf5hvl2"]
 
 [ext_resource type="Shader" uid="uid://cs87xikr16evl" path="res://shader.gdshader" id="1_ulcgi"]
 [ext_resource type="Texture2D" uid="uid://b1jlsxw2aycge" path="res://BlueNoise470.png" id="2_nxogm"]
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_3253y"]
+frequency = 0.1
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_u3cyc"]
+noise = SubResource("FastNoiseLite_3253y")
+seamless = true
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nxogm"]
 render_priority = 0
 shader = ExtResource("1_ulcgi")
+shader_parameter/noise3d_tex = SubResource("NoiseTexture3D_u3cyc")
 shader_parameter/blue_noise_tex = ExtResource("2_nxogm")
 shader_parameter/use_blue_noise = true
 
