@@ -1,0 +1,35 @@
+[gd_scene load_steps=8 format=3 uid="uid://l1spdgf5hvl2"]
+
+[ext_resource type="Shader" uid="uid://cs87xikr16evl" path="res://shader.gdshader" id="1_ulcgi"]
+[ext_resource type="Texture2D" uid="uid://b1jlsxw2aycge" path="res://BlueNoise470.png" id="2_nxogm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nxogm"]
+render_priority = 0
+shader = ExtResource("1_ulcgi")
+shader_parameter/blue_noise_tex = ExtResource("2_nxogm")
+shader_parameter/use_blue_noise = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_ulcgi"]
+size = Vector3(10, 10, 10)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ulcgi"]
+
+[sub_resource type="Sky" id="Sky_nxogm"]
+sky_material = SubResource("ProceduralSkyMaterial_ulcgi")
+
+[sub_resource type="Environment" id="Environment_ulcgi"]
+background_mode = 2
+sky = SubResource("Sky_nxogm")
+
+[node name="Node3D" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Camera3D"]
+material_override = SubResource("ShaderMaterial_nxogm")
+extra_cull_margin = 16384.0
+mesh = SubResource("BoxMesh_ulcgi")
+skeleton = NodePath("../..")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ulcgi")
